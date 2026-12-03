@@ -119,9 +119,12 @@ section { padding: 96px 0; }
 .lead { font-size: 1.15rem; color: var(--muted); max-width: 40rem; }
 .section-head { max-width: 44rem; margin-bottom: 48px; }
 
+.subsection { margin-top: 96px; }
+.subsection .section-head { margin-bottom: 36px; }
+
 /* Hero */
-.hero { padding: 112px 0 96px; }
-.hero h1 { max-width: 15ch; }
+.hero { padding: 128px 0 112px; }
+.hero h1 { max-width: 14ch; }
 .hero .lead { font-size: 1.2rem; margin-bottom: 2em; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
 .hero-points { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 40px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.95rem; }
