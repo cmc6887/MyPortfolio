@@ -1,0 +1,419 @@
+/*
+	Cinematic guided intro overlay for the portfolio.
+	Additive — sits above #wrapper (z-index 10000), renders over the shared
+	starfield (#bg / #stars*), and reuses the site's palette: bg #08090d,
+	accent #1493FF, fg #e0e4ea / #fff, Inter. The base `#intro{display:none}`
+	and `html.intro-pending` reveal rules live inline in index.html <head> so
+	the hub never flashes before this file loads.
+*/
+
+/* ---- Overlay shell ---------------------------------------------------- */
+
+#intro {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	/* display toggled by inline critical CSS / JS (none <-> flex) */
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 4rem 3rem 2rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	text-align: center;
+	color: #e0e4ea;
+	font-family: "Inter", sans-serif;
+	-webkit-font-smoothing: antialiased;
+	/* Let the cosmic background read through while keeping text legible. */
+	background: radial-gradient(circle at 50% 38%, rgba(8, 9, 13, 0.55), rgba(8, 9, 13, 0.93) 72%);
+	opacity: 1;
+	transition: opacity 0.5s ease;
+}
+
+	#intro.is-leaving {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+/* Lock the page behind the intro. */
+body.is-intro-active {
+	overflow: hidden;
+}
+
+/* ---- Stage + chapters ------------------------------------------------- */
+
+.intro-stage {
+	width: 100%;
+	max-width: 52rem;
+	margin: auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.intro-chapter {
+	width: 100%;
+	opacity: 0;
+	transform: translateY(14px);
+	transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+	.intro-chapter[hidden] {
+		display: none;
+	}
+
+	.intro-chapter.is-active {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* Focused for screen-reader announcement on advance — no visible ring. */
+	.intro-chapter:focus {
+		outline: none;
+	}
+
+/* ---- Typography ------------------------------------------------------- */
+
+.intro-name {
+	margin: 0;
+	font-size: clamp(2.5rem, 8vw, 4.5rem);
+	font-weight: 700;
+	letter-spacing: 0.35rem;
+	text-transform: uppercase;
+	line-height: 1.1;
+}
+
+.intro-role {
+	margin: 1.25rem 0 0;
+	min-height: 1.6em;
+	font-size: clamp(1rem, 3.2vw, 1.5rem);
+	font-weight: 300;
+	letter-spacing: 0.5rem;
+	text-transform: uppercase;
+	color: #ffffff;
+}
+
+	.intro-caret {
+		display: inline-block;
+		margin-left: 0.12em;
+		color: #1493FF;
+		font-weight: 300;
+		animation: intro-blink 1s step-end infinite;
+	}
+
+@keyframes intro-blink {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0; }
+}
+
+.intro-lead {
+	margin: 1.75rem auto 0;
+	max-width: 32rem;
+	font-size: 1rem;
+	font-weight: 300;
+	letter-spacing: 0.05rem;
+	color: rgba(224, 228, 234, 0.75);
+}
+
+.intro-eyebrow {
+	margin: 0 0 1rem;
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.35rem;
+	text-transform: uppercase;
+	color: #1493FF;
+}
+
+.intro-heading {
+	margin: 0 auto;
+	max-width: 30rem;
+	font-size: clamp(1.8rem, 5vw, 2.75rem);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: 0.05rem;
+	color: #ffffff;
+}
+
+.intro-body {
+	margin: 1.5rem auto 0;
+	max-width: 40rem;
+	font-size: 1.05rem;
+	font-weight: 300;
+	line-height: 1.65;
+	color: #e0e4ea;
+}
+
+	.intro-body strong {
+		color: #ffffff;
+		font-weight: 600;
+	}
+
+	.intro-body em {
+		font-style: italic;
+		color: #ffffff;
+	}
+
+.intro-quote {
+	margin: 0 auto;
+	max-width: 40rem;
+	padding: 0;
+	border: 0;
+	font-size: clamp(1.5rem, 4.2vw, 2.35rem);
+	font-weight: 300;
+	font-style: italic;
+	line-height: 1.4;
+	color: #ffffff;
+	text-shadow: 0 0 30px rgba(20, 147, 255, 0.18);
+}
+
+	.intro-quote::before {
+		content: "\201C";
+		color: #1493FF;
+		margin-right: 0.05em;
+	}
+
+	.intro-quote::after {
+		content: "\201D";
+		color: #1493FF;
+		margin-left: 0.05em;
+	}
+
+/* ---- Stats ------------------------------------------------------------ */
+
+.intro-stats {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 2.25rem 3rem;
+	margin: 2.25rem auto 0;
+}
+
+.intro-stat {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 7rem;
+}
+
+.intro-stat-num {
+	font-size: clamp(2rem, 6vw, 3.25rem);
+	font-weight: 700;
+	line-height: 1;
+	color: #1493FF;
+	text-shadow: 0 0 24px rgba(20, 147, 255, 0.35);
+	font-variant-numeric: tabular-nums;
+}
+
+.intro-stat-label {
+	margin-top: 0.6rem;
+	font-size: 0.7rem;
+	font-weight: 300;
+	letter-spacing: 0.18rem;
+	text-transform: uppercase;
+	color: rgba(224, 228, 234, 0.7);
+}
+
+/* ---- Action buttons (reuse template .button / .button.primary) -------- */
+
+.intro-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem;
+	margin: 2.5rem auto 0;
+}
+
+/* ---- Controls: skip / nav / dots / arrows ----------------------------- */
+
+/* Neutralize the template's global bare-<button> styling for our controls. */
+#intro .intro-skip,
+#intro .intro-arrow,
+#intro .intro-dots button,
+#intro-replay {
+	-webkit-appearance: none;
+	appearance: none;
+	margin: 0;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	color: #e0e4ea;
+	cursor: pointer;
+	font-family: inherit;
+	line-height: normal;
+}
+
+.intro-skip {
+	position: absolute;
+	top: 1.5rem;
+	right: 1.75rem;
+	font-size: 0.7rem;
+	font-weight: 300;
+	letter-spacing: 0.2rem;
+	text-transform: uppercase;
+	color: rgba(224, 228, 234, 0.6);
+	transition: color 0.2s ease;
+}
+
+	#intro .intro-skip:hover,
+	#intro .intro-skip:focus-visible {
+		color: #1493FF;
+		background: transparent;
+		box-shadow: none;
+	}
+
+.intro-nav {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1.5rem;
+	width: 100%;
+	max-width: 52rem;
+	margin-top: 2.5rem;
+	padding-bottom: env(safe-area-inset-bottom);
+}
+
+.intro-arrow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 50%;
+	font-size: 1.1rem;
+	color: #e0e4ea;
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+	transition: box-shadow 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+	#intro .intro-arrow:hover,
+	#intro .intro-arrow:focus-visible {
+		color: #ffffff;
+		background: transparent;
+		box-shadow: inset 0 0 0 1px rgba(20, 147, 255, 0.7);
+	}
+
+	.intro-arrow:disabled {
+		opacity: 0.25;
+		cursor: default;
+		pointer-events: none;
+	}
+
+.intro-dots {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+	.intro-dots li {
+		margin: 0;
+		padding: 0;
+	}
+
+	/* Large tap area, small visual dot via ::before. */
+	.intro-dots button {
+		position: relative;
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+	}
+
+	.intro-dots button::before {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 0.6rem;
+		height: 0.6rem;
+		transform: translate(-50%, -50%);
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+		transition: box-shadow 0.2s ease, background-color 0.2s ease;
+	}
+
+	#intro .intro-dots button:hover::before,
+	#intro .intro-dots button:focus-visible::before {
+		box-shadow: inset 0 0 0 1px rgba(20, 147, 255, 0.8);
+	}
+
+	.intro-dots button[aria-current="true"]::before {
+		background-color: #1493FF;
+		box-shadow: 0 0 12px rgba(20, 147, 255, 0.7);
+	}
+
+/* ---- Replay button (lives on the hub, outside #intro) ----------------- */
+
+#intro-replay {
+	position: fixed;
+	left: 1.25rem;
+	bottom: 1.25rem;
+	z-index: 9000;
+	padding: 0.5rem 0.9rem;
+	border-radius: 4px;
+	font-size: 0.6rem;
+	font-weight: 300;
+	letter-spacing: 0.2rem;
+	text-transform: uppercase;
+	color: rgba(224, 228, 234, 0.65);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+	transition: color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+	#intro-replay:hover,
+	#intro-replay:focus-visible {
+		color: #ffffff;
+		background-color: rgba(20, 147, 255, 0.12);
+		box-shadow: inset 0 0 0 1px rgba(20, 147, 255, 0.6);
+	}
+
+	/* Don't float the replay link over an open project overlay. */
+	body.is-article-visible #intro-replay {
+		display: none;
+	}
+
+/* ---- Responsive (mirrors main.css breakpoints) ------------------------ */
+
+@media screen and (max-width: 980px) {
+	#intro { padding: 3.5rem 2rem 1.5rem; }
+	.intro-stats { gap: 2rem 2.5rem; }
+}
+
+@media screen and (max-width: 736px) {
+	#intro { padding: 3rem 1.25rem 1.25rem; }
+	.intro-name { letter-spacing: 0.25rem; }
+	.intro-role { letter-spacing: 0.35rem; }
+	.intro-stats { gap: 1.75rem 2rem; }
+	.intro-stat { min-width: 6rem; }
+	.intro-nav { gap: 1rem; margin-top: 2rem; }
+	.intro-skip { top: 1rem; right: 1rem; }
+	.intro-actions .button { font-size: 0.7rem; }
+}
+
+@media screen and (max-width: 480px) {
+	#intro { padding: 2.5rem 1rem 1rem; }
+	.intro-role { letter-spacing: 0.25rem; }
+	.intro-body { font-size: 1rem; }
+	/* Stack stats two-up / one-up on the smallest screens. */
+	.intro-stats { gap: 1.5rem; }
+	.intro-stat { min-width: 40%; }
+}
+
+/* ---- Reduced motion: render final states, no animation ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+	#intro,
+	#intro *,
+	#intro *::before,
+	#intro *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+	.intro-chapter {
+		opacity: 1;
+		transform: none;
+	}
+	.intro-caret { display: none; }
+}

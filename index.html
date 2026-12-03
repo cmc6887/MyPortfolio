@@ -7,9 +7,147 @@
 		<link rel="icon" type="image/svg+xml" href="favicon.svg" />
 		<link rel="stylesheet" href="assets/css/main.css" />
         <link rel="stylesheet" href="assets/css/main2.css" />
+        <link rel="stylesheet" href="assets/css/intro.css" />
 		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+
+		<!-- Intro boot gate: decide before first paint whether to play the guided intro.
+		     Critical pre-paint CSS lives inline so the hub never flashes before intro.css loads. -->
+		<style>
+			#intro{display:none}
+			html.intro-pending #wrapper{visibility:hidden}
+			html.intro-pending #intro{display:flex}
+		</style>
+		<script>
+			(function () {
+				var seen = null;
+				try { seen = localStorage.getItem('cc_introSeen'); } catch (e) {}
+				var hasHash = !!(location.hash && location.hash !== '#');
+				var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				// First visit, no shared deep-link, motion allowed -> play the intro.
+				if (!seen && !hasHash && !reduce) {
+					document.documentElement.className += ' intro-pending';
+					// Watchdog: if intro.js never initializes (e.g. failed to load),
+					// don't strand the visitor on a hidden hub.
+					window.setTimeout(function () {
+						if (!window.__introReady) {
+							document.documentElement.className =
+								document.documentElement.className.replace(/\bintro-pending\b/, '');
+						}
+					}, 5000);
+				}
+			})();
+		</script>
 	</head>
 	<body class="is-preload">
+
+		<!-- Cinematic guided intro (additive overlay; sits above #wrapper, over the shared starfield) -->
+			<div id="intro" role="dialog" aria-modal="true" aria-label="Cameron Chin — guided introduction" hidden>
+
+				<button type="button" class="intro-skip" data-intro-skip>Skip intro &rarr;</button>
+
+				<div class="intro-stage" aria-live="polite">
+
+					<!-- 0 — Splash -->
+					<section class="intro-chapter is-active" data-chapter="0">
+						<h1 class="glow intro-name">Cameron Chin</h1>
+						<p class="intro-role"><span class="intro-type" data-type="Product Designer" aria-label="Product Designer"></span><span class="intro-caret" aria-hidden="true">|</span></p>
+						<p class="intro-lead">Let me walk you through how I got here.</p>
+						<div class="intro-actions">
+							<button type="button" class="button primary" data-intro-next>Begin</button>
+							<button type="button" class="button" data-intro-skip>Skip intro</button>
+						</div>
+					</section>
+
+					<!-- 1 — Roots in game design -->
+					<section class="intro-chapter" data-chapter="1" aria-hidden="true" hidden>
+						<p class="intro-eyebrow">2017 — where it started</p>
+						<h2 class="intro-heading">It started with games.</h2>
+						<p class="intro-body">I cut my teeth designing and building games — Unreal levels, a brawler set in Norse myth, puzzle platformers, even a full custom Valorant map. Game design taught me to think about how people <em>actually</em> interact with what I build, not how I wish they would.</p>
+					</section>
+
+					<!-- 2 — Shipping hits -->
+					<section class="intro-chapter" data-chapter="2" aria-hidden="true" hidden>
+						<p class="intro-eyebrow">then I started shipping</p>
+						<h2 class="intro-heading">Real players. Real numbers.</h2>
+						<div class="intro-stats">
+							<div class="intro-stat" aria-label="Over 1,000,000 downloads on Cascade">
+								<span class="intro-stat-num" data-count-to="1000000" data-suffix="+">0</span>
+								<span class="intro-stat-label">Downloads · Cascade</span>
+							</div>
+							<div class="intro-stat" aria-label="Over 50,000 sales on Steam for Jump The Gun">
+								<span class="intro-stat-num" data-count-to="50000" data-suffix="+">0</span>
+								<span class="intro-stat-label">Steam sales · Jump The Gun</span>
+							</div>
+							<div class="intro-stat" aria-label="88 percent Very Positive rating">
+								<span class="intro-stat-num" data-count-to="88" data-suffix="%">0</span>
+								<span class="intro-stat-label">&ldquo;Very Positive&rdquo;</span>
+							</div>
+							<div class="intro-stat" aria-label="Over 300 percent retention improvement">
+								<span class="intro-stat-num" data-count-to="300" data-suffix="%+">0</span>
+								<span class="intro-stat-label">Retention lift</span>
+							</div>
+						</div>
+					</section>
+
+					<!-- 3 — Founding products & a business -->
+					<section class="intro-chapter" data-chapter="3" aria-hidden="true" hidden>
+						<p class="intro-eyebrow">2023 — building my own</p>
+						<h2 class="intro-heading">From designing products to running them.</h2>
+						<p class="intro-body">I founded <strong>Vendr</strong>, a React&nbsp;Native marketplace for collectors — designing every screen and leading the engineers who shipped it. Alongside it I run <strong>Cam Chin Design</strong>, building and maintaining websites for local businesses end to end.</p>
+						<div class="intro-stats">
+							<div class="intro-stat" aria-label="Over 600 customer interviews">
+								<span class="intro-stat-num" data-count-to="600" data-suffix="+">0</span>
+								<span class="intro-stat-label">Customer interviews</span>
+							</div>
+							<div class="intro-stat" aria-label="6 local business websites shipped">
+								<span class="intro-stat-num" data-count-to="6">0</span>
+								<span class="intro-stat-label">Client sites shipped</span>
+							</div>
+							<div class="intro-stat" aria-label="3 engineers led">
+								<span class="intro-stat-num" data-count-to="3">0</span>
+								<span class="intro-stat-label">Engineers led</span>
+							</div>
+						</div>
+					</section>
+
+					<!-- 4 — Philosophy -->
+					<section class="intro-chapter" data-chapter="4" aria-hidden="true" hidden>
+						<p class="intro-eyebrow">how I work</p>
+						<blockquote class="intro-quote">I'd rather put something out into the world and make it better than sit on it forever.</blockquote>
+						<p class="intro-body">I don't give up on problems easily, I learn quickly when things don't work, and I make sure design decisions actually hold up in the real world.</p>
+					</section>
+
+					<!-- 5 — Enter -->
+					<section class="intro-chapter" data-chapter="5" aria-hidden="true" hidden>
+						<h2 class="intro-heading">That's the short version.</h2>
+						<p class="intro-lead">Now dig into the work.</p>
+						<div class="intro-actions">
+							<button type="button" class="button primary" data-intro-enter>Enter</button>
+							<button type="button" class="button" data-intro-enter data-hash="all">See my work</button>
+							<button type="button" class="button" data-intro-enter data-hash="about">About</button>
+							<button type="button" class="button" data-intro-enter data-hash="contact">Contact</button>
+						</div>
+					</section>
+
+				</div>
+
+				<nav class="intro-nav" aria-label="Intro navigation">
+					<button type="button" class="intro-arrow intro-back" data-intro-back aria-label="Previous chapter">&larr;</button>
+					<ol class="intro-dots" role="tablist" aria-label="Chapters">
+						<li><button type="button" data-goto="0" aria-label="Chapter 1: intro" aria-current="true"></button></li>
+						<li><button type="button" data-goto="1" aria-label="Chapter 2: roots in game design"></button></li>
+						<li><button type="button" data-goto="2" aria-label="Chapter 3: shipped work"></button></li>
+						<li><button type="button" data-goto="3" aria-label="Chapter 4: founding products"></button></li>
+						<li><button type="button" data-goto="4" aria-label="Chapter 5: how I work"></button></li>
+						<li><button type="button" data-goto="5" aria-label="Chapter 6: enter the site"></button></li>
+					</ol>
+					<button type="button" class="intro-arrow intro-fwd" data-intro-next aria-label="Next chapter">&rarr;</button>
+				</nav>
+
+			</div>
+
+		<!-- Replay the guided intro (revealed once the intro has been seen) -->
+			<button type="button" id="intro-replay" hidden>&#8634; Replay intro</button>
 
 		<!-- Wrapper -->
 			<div id="wrapper">
@@ -796,5 +934,6 @@
             <script src="assets/js/valorant.js"></script>
 			<script src="assets/js/stars.js"></script>
 			<script src="assets/js/sparkle.js"></script>
+			<script src="assets/js/intro.js"></script>
 	</body>
 </html>
